@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createNote, fetchNote, updateNote, type Note, type NoteInput } from "../api/notes";
+import { Link } from "react-router";
 
 export default function NoteEditorPage() {
   const { id } = useParams();
@@ -23,16 +24,21 @@ export default function NoteEditorPage() {
     },
   });
 
-  if (!isNew && isLoading) return <p>Loading…</p>;
-  if (isError) return <p role="alert">Note not found.</p>;
+  if (!isNew && isLoading) return <p className="status">Loading…</p>;
+if (isError) return <p className="status">Note not found.</p>;
 
-  return (
-    <>
-      <NoteForm initial={note} isSaving={saveMutation.isPending}
-                onSave={(input) => saveMutation.mutate(input)} />
-      {saveMutation.isError && <p role="alert">Saving failed. Please try again.</p>}
-    </>
-  );
+return (
+  <main className="container">
+    <header className="topbar">
+      <h1>{isNew ? "New note" : "Edit note"}</h1>
+    </header>
+    <NoteForm initial={note} isSaving={saveMutation.isPending}
+              onSave={(input) => saveMutation.mutate(input)} />
+    {saveMutation.isError && (
+      <p className="error" role="alert">Saving failed. Please try again.</p>
+    )}
+  </main>
+);
 }
 
 function NoteForm({ initial, onSave, isSaving }: {
@@ -55,18 +61,25 @@ function NoteForm({ initial, onSave, isSaving }: {
     });
   }
 
-  return (
-    <form onSubmit={handleSubmit}>
-      <input placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} required />
-      <textarea placeholder="Write your note…" rows={12} value={content}
-                onChange={(e) => setContent(e.target.value)} />
-      <input placeholder="Tags, comma separated" value={tags}
-             onChange={(e) => setTags(e.target.value)} />
-      <label>
-        <input type="checkbox" checked={isPinned} onChange={(e) => setIsPinned(e.target.checked)} />
-        Pin this note
-      </label>
-      <button disabled={isSaving}>{isSaving ? "Saving…" : "Save"}</button>
-    </form>
-  );
+return (
+  <form className="editor" onSubmit={handleSubmit}>
+    <input className="title-input" placeholder="Title" value={title}
+           onChange={(e) => setTitle(e.target.value)} required />
+    <textarea placeholder="Write your note…" rows={14} value={content}
+              onChange={(e) => setContent(e.target.value)} />
+    <input placeholder="Tags, comma separated (e.g. work, ideas)" value={tags}
+           onChange={(e) => setTags(e.target.value)} />
+    <label className="checkbox-label">
+      <input type="checkbox" checked={isPinned}
+             onChange={(e) => setIsPinned(e.target.checked)} />
+      Pin this note
+    </label>
+    <div className="editor-actions">
+      <Link to="/" className="btn btn-secondary">Cancel</Link>
+      <button className="btn btn-primary" disabled={isSaving}>
+        {isSaving ? "Saving…" : "Save"}
+      </button>
+    </div>
+  </form>
+);
 }

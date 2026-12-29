@@ -41,8 +41,9 @@ export default function RegisterPage() {
     }
   }
 
-  return (
-    <form onSubmit={handleSubmit}>
+return (
+  <div className="auth-page">
+    <form className="auth-card" onSubmit={handleSubmit}>
       <h1>Register</h1>
 
       <input placeholder="Username" value={username}
@@ -57,18 +58,21 @@ export default function RegisterPage() {
              onChange={(e) => setPassword(e.target.value)} required />
       <FieldError messages={fieldErrors.password} />
 
-      {generalError && <p role="alert">{generalError}</p>}
+      {generalError && <p className="error" role="alert">{generalError}</p>}
 
-      <button disabled={loading}>{loading ? "Creating account…" : "Register"}</button>
-      <p>Already have an account? <Link to="/login">Log in</Link></p>
+      <button className="btn btn-primary" disabled={loading}>
+        {loading ? "Creating account…" : "Register"}
+      </button>
+      <p className="muted">Already have an account? <Link to="/login">Log in</Link></p>
     </form>
-  );
+  </div>
+);
 }
 
 function FieldError({ messages }: { messages?: string[] }) {
   if (!messages || messages.length === 0) return null;
   return (
-    <ul role="alert">
+     <ul className="field-errors" role="alert">
       {messages.map((msg) => (
         <li key={msg}>{msg}</li>
       ))}
